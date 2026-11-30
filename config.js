@@ -17,6 +17,12 @@ window.SITE = {
       price: 99, regular: 199
     },
     {
+      id: 'glyph', status: 'live', name: 'Glyph Portrait', tag: 'Interactive photo',
+      blurb: 'Turn a photo into a living portrait made of code. It builds itself, and the cursor tears it apart.',
+      url: 'glyph-portrait.html', image: 'assets/glyph-cover.jpg',
+      price: 99, regular: 49
+    },
+    {
       id: 'starry', status: 'soon', name: 'Starry Promise', tag: 'Animated page',
       blurb: 'A night sky that draws your promise one star at a time.',
       price: 149, regular: 299

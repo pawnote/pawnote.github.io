@@ -10,6 +10,12 @@
   try { order = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null'); } catch (e) {}
   var product = order && (S.products || []).filter(function (p) { return p.id === order.product && p.status === 'live'; })[0];
   if (!order || !product || !order.code || !/^PN-[A-Z2-9]{8}$/.test(order.id || '')) { $('empty').hidden = false; return; }
+  var isImage = order.kind === 'image', imgData = null;
+  if (isImage) {
+    try { var ij = JSON.parse(localStorage.getItem('pawnote-img-v1') || 'null'); if (ij && ij.id === order.id) imgData = ij.data; } catch (e) {}
+    if (!imgData && !paidMap0()[order.id]) { $('empty').hidden = false; return; }
+  }
+  function paidMap0() { try { return JSON.parse(localStorage.getItem('pawnote-paid-v1') || '{}'); } catch (e) { return {}; } }
   $('co').hidden = false;
 
   /* ---- talking to the API ---- */
@@ -94,8 +100,8 @@
   function markPaid(id, link) { var m = paidMap(); m[order.id] = { p: id, l: link || '' }; try { localStorage.setItem(PAID_KEY, JSON.stringify(m)); } catch (e) {} }
   function showDone(payId, again, link) {
     var href = link || linkUrl();
-    $('doneUrl').value = href; $('doneOpen').href = href;
-    $('doneOrder').textContent = 'Order ID: ' + order.id + '. Quote it if you ever need help finding your letter.';
+    $('doneUrl').value = href; $('doneOpen').href = href; $('doneOpen').textContent = isImage ? 'Open my portrait' : 'Open my letter';
+    $('doneOrder').textContent = 'Order ID: ' + order.id + '. Quote it if you ever need help finding your gift.';
     $('doneNote').textContent = again ? 'You already paid for this letter (' + payId + '). Here is its link again.' : (String(payId).indexOf('FREE') === 0 ? 'Your coupon covered the full price. Copy your link and send it.' : 'Payment confirmed (' + payId + '). Copy your link and send it.');
     $('detailsPanel').hidden = true; $('couponForm').style.display = 'none'; $('done').hidden = false; $('qrPanel').hidden = false;
     $('coSub').textContent = 'All done. Send the link or the heart code to the person it is for.';
@@ -161,6 +167,24 @@
     sc.onload = function () { cb(!!window.Razorpay); }; sc.onerror = function () { cb(false); };
     document.head.appendChild(sc);
   }
+  function clearImage() { try { localStorage.removeItem('pawnote-img-v1'); localStorage.removeItem('pawnote-pending-v1'); } catch (e) {} }
+  /* After Razorpay says the payment went through, the server checks the signature, saves the photo and returns the short link.
+     If saving the photo fails the payment details are kept so the customer can simply try again, and is never asked to pay twice. */
+  function confirmPayment(res) {
+    var btn = $('payBtn'); $('retryBtn').hidden = true;
+    if (isImage) { try { localStorage.setItem('pawnote-pending-v1', JSON.stringify({ id: order.id, res: res })); } catch (e) {} }
+    say('Confirming your payment\u2026');
+    api('/api/verify-payment', { razorpay_order_id: res.razorpay_order_id, razorpay_payment_id: res.razorpay_payment_id, razorpay_signature: res.razorpay_signature, orderId: order.id, link: linkUrl(), code: order.code, page: pageUrl(), image: imgData, meta: order.meta, details: details() }).then(function (v) {
+      btn.disabled = false;
+      if (!v.ok) { say('We could not confirm your payment. If you were charged, write to support with order ID ' + order.id + ' and payment ID ' + res.razorpay_payment_id + '.', true); if (isImage) $('retryBtn').hidden = false; return; }
+      if (isImage && !v.data.link) { say('Your payment is confirmed, but saving your photo did not finish. Tap Try again. You will not be charged again. Order ID ' + order.id + '.', true); $('retryBtn').hidden = false; return; }
+      markPaid(res.razorpay_payment_id, v.data.link); clearImage(); showDone(res.razorpay_payment_id, false, v.data.link);
+    });
+  }
+  $('retryBtn').addEventListener('click', function () {
+    var pend = null; try { pend = JSON.parse(localStorage.getItem('pawnote-pending-v1') || 'null'); } catch (e) {}
+    if (pend && pend.id === order.id) confirmPayment(pend.res);
+  });
   function fail(btn, text) { btn.disabled = false; say(text, true); }
   $('payBtn').addEventListener('click', function () {
     var b = checkBuyer(); if (!b) return;
@@ -171,10 +195,11 @@
     api('/api/create-order', { product: product.id, coupon: coupon, orderId: order.id, buyer: { name: b.name, email: b.email, phone: b.phone, updates: b.updates } }).then(function (r) {
       if (!r.ok) { fail(btn, r.status === 0 ? 'Could not reach the payment service. Check your connection and try again.' : (r.data.error || 'Could not start the payment.')); return; }
       if (r.data.free) {
-        api('/api/claim-free', { product: product.id, coupon: coupon, orderId: order.id, buyer: { name: b.name, email: b.email, phone: b.phone, updates: b.updates }, link: linkUrl(), code: order.code, page: pageUrl(), details: details() }).then(function (c) {
+        api('/api/claim-free', { product: product.id, coupon: coupon, orderId: order.id, buyer: { name: b.name, email: b.email, phone: b.phone, updates: b.updates }, link: linkUrl(), code: order.code, page: pageUrl(), image: imgData, meta: order.meta, details: details() }).then(function (c) {
           btn.disabled = false;
           if (!c.ok) { say(c.data.error || 'Could not complete your order.', true); return; }
-          markPaid('FREE-' + coupon, c.data.link); showDone('FREE-' + coupon, false, c.data.link);
+          if (isImage && !c.data.link) { say('Your coupon worked, but we could not save your photo. Please try again.', true); return; }
+          markPaid('FREE-' + coupon, c.data.link); clearImage(); showDone('FREE-' + coupon, false, c.data.link);
         });
         return;
       }
@@ -185,14 +210,7 @@
           key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency, name: S.name || 'Pawnote', description: product.name,
           prefill: { name: b.name, email: b.email, contact: b.phone },
           theme: { color: '#7a5ce0' },
-          handler: function (res) {
-            say('Confirming your payment…');
-            api('/api/verify-payment', { razorpay_order_id: res.razorpay_order_id, razorpay_payment_id: res.razorpay_payment_id, razorpay_signature: res.razorpay_signature, orderId: order.id, link: linkUrl(), code: order.code, page: pageUrl(), details: details() }).then(function (v) {
-              btn.disabled = false;
-              if (!v.ok) { say('We could not confirm your payment. If you were charged, write to support with order ID ' + order.id + ' and payment ID ' + res.razorpay_payment_id + '.', true); return; }
-              markPaid(res.razorpay_payment_id, v.data.link); showDone(res.razorpay_payment_id, false, v.data.link);
-            });
-          },
+          handler: function (res) { confirmPayment(res); },
           modal: { ondismiss: function () { btn.disabled = false; say('Payment cancelled. Nothing was charged.'); } }
         });
         rz.on('payment.failed', function (resp) { btn.disabled = false; say('The payment did not go through' + (resp && resp.error && resp.error.description ? ': ' + resp.error.description : '') + '. You can try again.', true); });
@@ -204,4 +222,8 @@
   render();
   var already = paidMap()[order.id];
   if (already) { if (typeof already === 'string') already = { p: already, l: '' }; showDone(already.p, true, already.l); }
+  if (isImage && !already) {
+    var pend0 = null; try { pend0 = JSON.parse(localStorage.getItem('pawnote-pending-v1') || 'null'); } catch (e) {}
+    if (pend0 && pend0.id === order.id) { $('payBtn').disabled = true; confirmPayment(pend0.res); }
+  }
 })();

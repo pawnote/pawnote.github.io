@@ -10,7 +10,8 @@
   $('go').addEventListener('click', function () {
     var v = $('lnk').value.trim(), m = /#l=([A-Za-z0-9_-]+)/.exec(v) || /^([A-Za-z0-9_-]{20,})$/.exec(v);
     $('out').hidden = true;
-    if (!m) { $('msg').textContent = 'That does not look like a letter link. It should contain #l= followed by letters and numbers.'; $('msg').className = 'msg err'; return; }
+    if (!m) { if (/#k=/.test(v)) { $('msg').textContent = 'This is a Glyph Portrait link. Those are kept on our server, so write to support with your order ID instead.'; $('msg').className = 'msg err'; return; }
+    $('msg').textContent = 'That does not look like a letter link. It should contain #l= followed by letters and numbers.'; $('msg').className = 'msg err'; return; }
     try {
       var arr = decode(m[1]), dl = $('dl'); dl.textContent = '';
       LABELS.forEach(function (l, i) {

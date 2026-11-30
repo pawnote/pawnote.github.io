@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://checkout.razorpay.com https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.razorpay.com; connect-src 'self' https://*.workers.dev https://api.razorpay.com https://lumberjack.razorpay.com https://pawnote-api.pawnotekitty.workers.dev; frame-src https://api.razorpay.com https://checkout.razorpay.com; form-action 'self'; base-uri 'self'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#7a5ce0">
+<meta property="og:site_name" content="Pawnote"><meta property="og:image" content="assets/og-image.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glyph Portrait | Pawnote</title>
+<meta name="description" content="Turn a photo into a living portrait made of code. It rebuilds itself, and the cursor tears it apart. Send it as a private link.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="glyph.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="wrap">
+
+  <div id="intro" class="page">
+    <p class="eyebrow">Interactive photo</p>
+    <h1 id="title">Glyph Portrait</h1>
+    <p class="lead">Turn any photo into a living portrait made of tiny code characters. It builds itself in front of them, and their cursor (or finger) tears it apart.</p>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr);margin-top:16px"><div id="priceSlot"></div></div>
+  </div>
+
+  <!-- recipient only: who it is from -->
+  <div class="viewbar" id="viewbar">
+    <h1 id="vTitle">A Glyph Portrait for you</h1>
+    <p id="vSub"></p>
+  </div>
+
+  <!-- the studio is shown to both sides: a sample photo while making the gift, the real photo when the link is opened -->
+  <section class="gs" id="studio" aria-label="Glyph Portrait studio">
+    <div class="gs-main">
+      <div id="gsStage">
+        <canvas id="gsCanvas" aria-label="A photo rendered as colored code characters. Move the pointer to scatter them."></canvas>
+        <div class="gs-hint"><span>move: scatter &middot; click: burst</span><span>wheel / pinch: zoom &middot; shift-drag: pan</span></div>
+      </div>
+      <aside>
+        <p class="gs-src" id="gsSrc"></p>
+        <fieldset>
+          <legend>Glyphs</legend>
+          <label for="gsMode">Characters
+            <select id="gsMode">
+              <option value="code">Source code</option>
+              <option value="ramp">Shading ramp</option>
+              <option value="bin">Binary 0 / 1</option>
+            </select>
+          </label>
+          <label for="gsColor">Color
+            <select id="gsColor">
+              <option value="original">Original</option>
+              <option value="matrix">Terminal green</option>
+              <option value="amber">Amber</option>
+              <option value="mono">White</option>
+            </select>
+          </label>
+          <label for="gsCell"><span class="row">Glyph size <b id="gsCellV"></b></span>
+            <input id="gsCell" type="range" min="5" max="16" step="0.5" value="8"></label>
+          <label for="gsContrast"><span class="row">Contrast <b id="gsContrastV"></b></span>
+            <input id="gsContrast" type="range" min="0.6" max="2" step="0.05" value="1.2"></label>
+          <label class="check" for="gsInvert"><input id="gsInvert" type="checkbox"> Invert</label>
+        </fieldset>
+        <fieldset>
+          <legend>Mouse</legend>
+          <label for="gsRadius"><span class="row">Reach <b id="gsRadiusV"></b></span>
+            <input id="gsRadius" type="range" min="40" max="280" step="5" value="120"></label>
+          <label for="gsForce"><span class="row">Force <b id="gsForceV"></b></span>
+            <input id="gsForce" type="range" min="0.3" max="3" step="0.1" value="1"></label>
+        </fieldset>
+        <fieldset>
+          <legend>View</legend>
+          <label for="gsZoom"><span class="row">Zoom <b id="gsZoomV">1.0&times;</b></span>
+            <input id="gsZoom" type="range" min="1" max="8" step="0.1" value="1"></label>
+          <button class="gs-btn" id="gsReset" type="button">Reset view</button>
+        </fieldset>
+        <button class="gs-btn" id="gsAgain" type="button">Rebuild from scratch</button>
+        <div class="gs-stat" id="gsStat"></div>
+      </aside>
+    </div>
+  </section>
+  <p class="studio-note" id="studioNote">This is a sample photo. The person you send it to gets every control you see here. Set the look you want them to open with, then add your own photo below.</p>
+  <p class="viewfoot" id="viewfoot">Made with Pawnote. <a href="./">Make your own</a></p>
+
+  <!-- maker only -->
+  <section class="upload" id="order" aria-labelledby="upH">
+    <h2 id="upH">1. Choose your photo</h2>
+    <label class="drop" id="drop" for="photo">
+      <img class="thumb" id="thumb" alt="" hidden>
+      <span>
+        <span class="big" id="dropBig">Tap to choose a photo, or drop one here</span><br>
+        <span class="sub" id="dropSub">JPG, PNG or WebP. Faces and strong shapes work best.</span>
+      </span>
+      <input type="file" id="photo" accept="image/*">
+    </label>
+
+    <h2 style="margin-top:22px">2. Add a note (optional)</h2>
+    <div class="three">
+      <div class="f"><label for="toName">For</label><input id="toName" maxlength="40" autocomplete="off" placeholder="Anna"></div>
+      <div class="f"><label for="fromName">From</label><input id="fromName" maxlength="40" autocomplete="off" placeholder="Ethan"></div>
+      <div class="f"><label for="noteText">Short message</label><input id="noteText" maxlength="140" autocomplete="off" placeholder="Look closely."></div>
+    </div>
+
+    <p style="margin:20px 0 0"><button class="btn btn-primary" type="button" id="pay" disabled>Choose a photo first</button></p>
+    <p class="msg" id="note" role="status"></p>
+    <p class="small">After payment you get a private link to send. Your photo is saved on our server so the link can open it, and only people with the link can see it.</p>
+  </section>
+
+  <section id="how">
+    <ul class="steps3">
+      <li><b>1. Upload</b>Pick a photo. Play with the sample above to choose the look.</li>
+      <li><b>2. Pay</b>One payment, then you get your private link and a heart QR code.</li>
+      <li><b>3. Send</b>They open the link, watch it build, and play with every control.</li>
+    </ul>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="config.js"></script>
+<script src="site.js"></script>
+<script src="checkout-start.js"></script>
+<script src="glyph-engine.js"></script>
+<script src="glyph-portrait.js"></script>
+</body>
+</html>

@@ -7,6 +7,8 @@
      code: 'text-your-page-reads',     // whatever your page needs to rebuild the customer's gift from the link (after #l=)
      summary: 'Letter for Anna',       // one short line shown in the order summary
      details: { 'Label': 'value', ... } // what the customer filled in; saved to your Google Sheet (Orders tab)
+     image: 'data:image/jpeg;base64,...' // only for photo products: the (already shrunk) photo. The server stores it and the link opens it.
+     meta: { ... }                      // only for photo products: small extra settings saved with the photo (names, look)
    })
    Returns { opened: true/false }. */
 (function () {
@@ -18,11 +20,15 @@
   }
   window.PawnoteCheckout = {
     start: function (o) {
-      var order = { id: newOrderId(), product: o.product, code: o.code, summary: o.summary || '', details: o.details || {}, letter: o.letter || null, t: Date.now() };
-      try { localStorage.setItem('pawnote-order-v1', JSON.stringify(order)); } catch (e) { return { opened: false, error: 'storage' }; }
-      // var w = null; try { w = window.open('checkout.html', '_blank'); } catch (e) {}
-      // return { opened: !!w };
-      window.location.href = 'checkout.html';
+      var order = { id: newOrderId(), product: o.product, code: o.code, summary: o.summary || '', details: o.details || {}, letter: o.letter || null,
+        kind: o.image ? 'image' : 'letter', meta: o.meta || null, t: Date.now() };
+      try {
+        /* a photo is too big for the order record, so it is kept under its own key and read by the checkout page */
+        if (o.image) localStorage.setItem('pawnote-img-v1', JSON.stringify({ id: order.id, data: o.image }));
+        else localStorage.removeItem('pawnote-img-v1');
+        localStorage.setItem('pawnote-order-v1', JSON.stringify(order));
+      } catch (e) { return { opened: false, error: 'storage' }; }
+      window.location.href = 'checkout.html';   // same tab
       return { opened: true };
     }
   };

@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://checkout.razorpay.com https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.razorpay.com; connect-src 'self' https://*.workers.dev https://api.razorpay.com https://lumberjack.razorpay.com https://pawnote-api.pawnotekitty.workers.dev; frame-src https://api.razorpay.com https://checkout.razorpay.com; form-action 'self'; base-uri 'self'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Checkout | Pawnote</title>
-<meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#7a5ce0">
 <meta property="og:site_name" content="Pawnote"><meta property="og:image" content="assets/og-image.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Checkout | Pawnote</title>
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -24,7 +24,7 @@
 
     <div class="panel" id="empty" hidden>
       <h2>Your order is not ready</h2>
-      <p style="margin:0">We could not find a letter to check out. Go back, write your letter and press the pay button again.</p>
+      <p style="margin:0">We could not find your gift to check out. Go back, add your letter or photo and press the pay button again.</p>
       <p style="margin:0"><a class="btn btn-primary" href="./">Back to all gifts</a></p>
     </div>
 
@@ -59,6 +59,7 @@
           <label class="chk"><input type="checkbox" id="bUpdates"><span>Email me when new designs launch (optional).</span></label>
           <button class="btn btn-primary btn-wide" type="button" id="payBtn">Pay</button>
           <p class="msg" id="payMsg" role="status"></p>
+          <button class="btn btn-ghost" type="button" id="retryBtn" hidden>Try again</button>
         </div>
 
         <div class="panel done" id="done" hidden>
@@ -67,7 +68,7 @@
           <div class="linkrow"><input id="doneUrl" readonly aria-label="Link to your letter"><button class="btn btn-primary" type="button" id="doneCopy">Copy</button></div>
           <p style="margin:0;color:var(--muted);font-size:.92rem">Anyone who opens this link sees your letter play straight away. Keep it safe: it is the only copy of your letter.</p>
           <p style="margin:0;font-weight:700" id="doneOrder"></p>
-          <p style="margin:0"><a class="btn btn-ghost" id="doneOpen" href="#" target="_blank" rel="noopener">Open my letter</a><button class="btn btn-ghost" type="button" id="doneNew">Make another gift</button></p>
+          <p style="margin:0"><a class="btn btn-ghost" id="doneOpen" href="#" target="_blank" rel="noopener">Open my letter</a> <button class="btn btn-ghost" type="button" id="doneNew">Make another gift</button></p>
         </div>
 
         <div class="panel" id="qrPanel" hidden>
