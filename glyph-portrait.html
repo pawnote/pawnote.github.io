@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://checkout.razorpay.com https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.razorpay.com; connect-src 'self' https://*.workers.dev https://api.razorpay.com https://lumberjack.razorpay.com https://pawnote-api.pawnotekitty.workers.dev; frame-src https://api.razorpay.com https://checkout.razorpay.com; form-action 'self'; base-uri 'self'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -77,6 +77,7 @@
           <label for="gsZoom"><span class="row">Zoom <b id="gsZoomV">1.0&times;</b></span>
             <input id="gsZoom" type="range" min="1" max="8" step="0.1" value="1"></label>
           <button class="gs-btn" id="gsReset" type="button">Reset view</button>
+          <button class="gs-btn" id="gsTheme" type="button">Theme: Auto</button>
         </fieldset>
         <button class="gs-btn" id="gsAgain" type="button">Rebuild from scratch</button>
         <div class="gs-stat" id="gsStat"></div>

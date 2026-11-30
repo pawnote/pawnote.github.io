@@ -1,14 +1,16 @@
-/* Glyph Portrait page. The studio is dark on purpose, whatever theme the rest of the site uses. */
+/* Glyph Portrait page. Dark by default; the engine adds .gs-lt (light) when the device is light or the viewer picks Light. */
 .gs{--gbg:#07080d;--gpanel:#0e1018;--gline:#1d2030;--gfg:#e7e9f2;--gmuted:#8a90a8;--gaccent:#ff7a59;--gaccent-ink:#1a0b06;
   --gmono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   background:var(--gbg);color:var(--gfg);font:14px/1.45 var(--gmono);border-radius:18px;padding:12px;border:1px solid var(--gline);color-scheme:dark}
+.gs.gs-lt{--gbg:#fbfaf7;--gpanel:#ffffff;--gline:#dcd8ce;--gfg:#1d1f2b;--gmuted:#6a6f84;--gaccent:#e5532f;--gstage:#ffffff;--ghint:rgba(255,255,255,.8);color-scheme:light}
+.gs{--gstage:#05060a;--ghint:rgba(5,6,10,.7)}
 .gs *{box-sizing:border-box}
 .gs-main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px}
-.gs-stage{position:relative;min-width:0;height:min(72vh,640px);min-height:380px;overflow:hidden;border:1px solid var(--gline);border-radius:12px;background:#05060a;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.gs-stage{position:relative;min-width:0;height:min(72vh,640px);min-height:380px;overflow:hidden;border:1px solid var(--gline);border-radius:12px;background:var(--gstage);cursor:crosshair;-webkit-user-select:none;user-select:none}
 .gs-stage.gs-page{touch-action:pan-y}.gs-stage.gs-full{touch-action:none}
 .gs-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gs-hint{position:absolute;left:12px;bottom:10px;right:12px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;color:var(--gmuted);font-size:12px;flex-wrap:wrap}
-.gs-hint span{background:rgba(5,6,10,.7);padding:2px 6px;border-radius:4px}
+.gs-hint span{background:var(--ghint);padding:2px 6px;border-radius:4px}
 .gs aside{background:var(--gpanel);border:1px solid var(--gline);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .gs fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-width:0}
 .gs legend{padding:0;margin-bottom:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gmuted)}
@@ -47,12 +49,16 @@
 /* the recipient's view */
 body.viewing #site-header,body.viewing #site-footer,body.viewing #intro,body.viewing #order,body.viewing .studio-note,body.viewing #how{display:none!important}
 body.viewing{background:#07080d;color:#e7e9f2}
+body.viewing.gs-lt{background:#fbfaf7;color:#1d1f2b}
 body.viewing .gs{border:0;padding:0;border-radius:0}
 body.viewing .gs-stage{height:calc(100svh - 150px);min-height:340px}
 @media (max-width:820px){body.viewing .gs-stage{height:62svh}}
 .viewbar{display:none;padding:14px 2px 10px}
 body.viewing .viewbar{display:block}
 .viewbar h1{margin:0;font:800 1.5rem/1.1 var(--font-display);color:#fff}
+body.viewing.gs-lt .viewbar h1{color:#1d1f2b}
+body.viewing.gs-lt .viewbar p,body.viewing.gs-lt .viewfoot{color:#6a6f84}
+body.viewing.gs-lt .viewfoot a{color:#c2386b}
 .viewbar p{margin:4px 0 0;color:#aeb3c9;overflow-wrap:anywhere}
 .viewfoot{display:none;text-align:center;padding:12px 0 18px;color:#8a90a8;font-size:.95rem}
 body.viewing .viewfoot{display:block}

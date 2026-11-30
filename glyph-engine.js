@@ -47,6 +47,15 @@
     var pageMode = opts.interactive !== 'full';
     var $ = function (id) { return document.getElementById(id); };
     var stage = $('gsStage'), cv = $('gsCanvas'), ctx = cv.getContext('2d');
+    /* ---------- light / dark: 'auto' follows the device, the button cycles auto > light > dark (a per-viewer choice) ---------- */
+    var root = stage.closest('.gs') || stage, mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null, themePref = 'auto', LT = false;
+    try { var tp = localStorage.getItem('pawnote-gs-theme'); if (tp === 'light' || tp === 'dark') themePref = tp; } catch (e0) {}
+    function applyTheme(rebuild) {
+      var lt = themePref === 'light' || (themePref === 'auto' && !!(mq && mq.matches)), changed = lt !== LT;
+      LT = lt; root.classList.toggle('gs-lt', lt); document.body.classList.toggle('gs-lt', lt);
+      var tb = $('gsTheme'); if (tb) tb.textContent = 'Theme: ' + (themePref === 'auto' ? 'Auto (' + (lt ? 'light' : 'dark') + ')' : themePref === 'light' ? 'Light' : 'Dark');
+      if (rebuild && changed && img) build(false);
+    }
     stage.className = 'gs-stage ' + (pageMode ? 'gs-page' : 'gs-full');
     var off = document.createElement('canvas'), octx = off.getContext('2d', { willReadFrequently: true });
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,7 +94,7 @@
       cs = size;
       var ox = (W - c * cw) / 2, oy = (H - r * ch) / 2;
       off.width = c; off.height = r;
-      octx.fillStyle = '#000'; octx.fillRect(0, 0, c, r);
+      octx.fillStyle = LT ? '#fff' : '#000'; octx.fillRect(0, 0, c, r);
       octx.imageSmoothingQuality = 'high';
       octx.drawImage(img, 0, 0, c, r);
       var data = octx.getImageData(0, 0, c, r).data;
@@ -104,17 +113,25 @@
           var R = data[p], G = data[p + 1], B = data[p + 2];
           if (S.invert) { R = 255 - R; G = 255 - G; B = 255 - B; }
           R = clamp((R - 128) * f + 128); G = clamp((G - 128) * f + 128); B = clamp((B - 128) * f + 128);
-          R = 255 * Math.pow(R / 255, 0.68); G = 255 * Math.pow(G / 255, 0.68); B = 255 * Math.pow(B / 255, 0.68);
+          var gm = LT ? 1.2 : 0.68; R = 255 * Math.pow(R / 255, gm); G = 255 * Math.pow(G / 255, gm); B = 255 * Math.pow(B / 255, gm);
           var l = (0.299 * R + 0.587 * G + 0.114 * B) / 255, rr = R, gg = G, bb = B;
+          if (LT) {   /* ink on paper: dark parts of the photo become strong glyphs, bright parts fade out */
+            var m = 1 - l;
+            if (S.color === 'matrix') { rr = 255 - 255 * m; gg = 255 - 135 * m; bb = 255 - 205 * m; }
+            else if (S.color === 'amber') { rr = 255 - 65 * m; gg = 255 - 145 * m; bb = 255 - 255 * m; }
+            else if (S.color === 'mono') { rr = gg = bb = 255 * l; }
+            rr = rr * 0.9; gg = gg * 0.9; bb = bb * 0.9;
+          } else {
           if (S.color === 'matrix') { rr = 20 * l; gg = 255 * l; bb = 95 * l; }
           else if (S.color === 'amber') { rr = 255 * l; gg = 176 * l; bb = 52 * l; }
           else if (S.color === 'mono') { rr = gg = bb = 255 * l; }
           rr = floorV + rr * (1 - floorV / 255); gg = floorV * 0.9 + gg * (1 - floorV / 255); bb = floorV * 1.1 + bb * (1 - floorV / 255);
+          }
           fills[k] = 'rgb(' + (rr | 0) + ',' + (gg | 0) + ',' + (bb | 0) + ')';
           var g;
           if (S.mode === 'code') g = CODE.charAt(k % CODE.length);
           else if (S.mode === 'bin') g = ((i * 7 + j * 13 + (i ^ j)) & 1) ? '1' : '0';
-          else g = l < 0.05 ? ' ' : RAMP.charAt(Math.min(RAMP.length - 1, Math.floor(l * (RAMP.length - 1))));
+          else { var dn = LT ? 1 - l : l; g = dn < 0.05 ? ' ' : RAMP.charAt(Math.min(RAMP.length - 1, Math.floor(dn * (RAMP.length - 1)))); }
           glyphs[k] = g; cur[k] = g;
           hx[k] = ox + (i + 0.5) * cw; hy[k] = oy + (j + 0.5) * ch;
           if (!same) {
@@ -175,10 +192,10 @@
         if (gch === ' ' || x[k] < minX || x[k] > maxX || y[k] < minY || y[k] > maxY) continue;
         ctx.fillStyle = fills[k]; ctx.fillText(gch, x[k], y[k]);
       }
-      if (hot.length) { ctx.fillStyle = '#ffffff'; for (var h = 0; h < hot.length; h++) { var q = hot[h]; ctx.fillText(cur[q], x[q], y[q]); } }
+      if (hot.length) { ctx.fillStyle = LT ? '#000000' : '#ffffff'; for (var h = 0; h < hot.length; h++) { var q = hot[h]; ctx.fillText(cur[q], x[q], y[q]); } }
       if (on) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1;
+        ctx.strokeStyle = LT ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.arc(mouse.x, mouse.y, S.radius, 0, Math.PI * 2); ctx.stroke();
       }
     }
@@ -250,6 +267,13 @@
       });
       show(c[0], c[1], c[2]);
     });
+    if ($('gsTheme')) $('gsTheme').addEventListener('click', function () {
+      themePref = themePref === 'auto' ? 'light' : themePref === 'light' ? 'dark' : 'auto';
+      try { if (themePref === 'auto') localStorage.removeItem('pawnote-gs-theme'); else localStorage.setItem('pawnote-gs-theme', themePref); } catch (e1) {}
+      applyTheme(true);
+    });
+    if (mq) { var onMq = function () { if (themePref === 'auto') applyTheme(true); }; if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq); }
+    applyTheme(false);
     $('gsAgain').addEventListener('click', function () { build(true); });
     $('gsZoom').addEventListener('input', function (e) { setZoom(parseFloat(e.target.value), W / 2, H / 2); });
     $('gsReset').addEventListener('click', function () { setZoom(1, W / 2, H / 2); });
