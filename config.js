@@ -20,7 +20,7 @@ window.SITE = {
       id: 'glyph', status: 'live', name: 'Glyph Portrait', tag: 'Interactive photo',
       blurb: 'Turn a photo into a living portrait made of code. It builds itself, and the cursor tears it apart.',
       url: 'glyph-portrait.html', image: 'assets/glyph-cover.jpg',
-      price: 99, regular: 49
+      price: 49, regular: 99
     },
     {
       id: 'starry', status: 'soon', name: 'Starry Promise', tag: 'Animated page',
